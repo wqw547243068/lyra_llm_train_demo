@@ -1,0 +1,71 @@
+# Lyra-326M
+
+Lyra-326M 是一个拥有 3.26 亿参数的仅解码器 Transformer。它由一名 14 岁的塞尔维亚开发者使用单张 NVIDIA RTX 3060 Ti（8 GB 显存），在 64 亿个 token 上从零训练而成。
+
+本仓库包含完整流程：流式数据处理、预训练、监督微调（SFT），以及自定义终端聊天界面。
+
+**模型权重**
+
+- 基础模型：[luka0x12/Lyra-326M-base](https://huggingface.co/luka0x12/Lyra-326M-base)
+- 指令模型：[luka0x12/Lyra-326M-Instruct](https://huggingface.co/luka0x12/Lyra-326M-Instruct)
+
+## 训练过程
+
+- **预训练（PTL-1）**：训练 195,312 步，混合使用 FineWeb-Edu（70%）、Cosmopedia v2（20%）和 Python-Edu（10%）。验证损失达到 2.32 nats，困惑度为 10.19。
+- **监督微调（Second Voice）**：使用约 7.8 万条样本，按长度分桶组批，并通过损失掩码仅计算助手回复部分的损失。微调让基础模型学会回答问题、得体地拒绝请求，并避免冗长地说下去。
+- **硬件**：单张 RTX 3060 Ti，32 GB 系统内存。预训练期间持续吞吐约为 10,000 token/秒。实际总耗时约 180 小时，总耗电量约 57 kWh。
+
+## 仓库结构
+
+```text
+Lyra/
+├── model.py              # 自定义 GPT 架构（RMSNorm、SwiGLU、QK-norm、残差缩放）
+├── data.py               # 流式预训练数据构建器（支持崩溃恢复、零拷贝内存映射）
+├── train.py              # 预训练循环，含自定义终端仪表盘与显存管理
+├── sft_data.py           # SFT 语料构建器（统一数据结构、应用损失掩码）
+├── instruct.py           # SFT 训练循环，按长度分桶组批
+├── chat.py               # 类似 Ollama 的终端聊天界面，实时显示上下文用量
+├── generate.py           # 用基础模型执行一次文本续写
+├── pretrain_test.py      # 用 9 条提示词对基础模型做快速验证
+├── tools/
+│   └── export_release.py # 移除优化器状态、对共享权重去重、导出 safetensors
+├── docs/
+│   ├── architecture.md   # 技术细节与故障记录
+│   ├── index.html        # 交互式文档网站
+│   ├── style.css
+│   └── main.js
+└── data/
+    └── sft/
+        └── lyra_sft.jsonl # 1,000 条自定义角色与身份样本
+```
+
+## 在本地运行
+
+可以直接从 Hugging Face 下载指令模型权重，再运行聊天界面，无需从零训练。
+
+```bash
+# 克隆仓库
+git clone https://huggingface.co/luka0x12/Lyra-326M-Instruct
+cd Lyra-326M-Instruct
+
+# 安装依赖
+pip install torch sentencepiece safetensors numpy
+
+# 开始聊天
+python chat.py
+```
+
+## 故障记录
+
+在硬件资源有限的情况下从零搭建训练流程，会遇到许多 PyTorch 的边界情况。`docs/architecture.md` 详细记录了项目中的 9 个主要问题，其中包括：
+
+1. **损失值虚高 8 倍**：仪表盘显示损失为 35.2，因为 GPU 累加器按微步累加，而读数只除以优化器更新步数。模型训练正常，问题出在界面的计算公式。
+2. **恢复训练时进度回退**：只有验证指标改善时才保存 `best.pt`。用 `--resume` 重启时，程序加载了 20,000 步以前的检查点，悄悄丢掉了 10 小时的计算成果。通过引入单独的 `last.pt` 来保存最新进度解决了这个问题。
+3. **CUDA Graph 冲突**：`torch.compile(mode="max-autotune")` 会启用 CUDA Graph，而后者要求内存地址固定。同时开启梯度累积并使用 `set_to_none=True` 时，反向传播会在捕获的图中分配新的梯度张量，导致显存立即耗尽（OOM）。
+4. **像喝醉一样的基础模型**：训练到 15 亿个 token 时，模型的输出在语义上严重跑偏，例如声称法国的首都是卢森堡。这是预期中的训练中间状态。模型已经学会基本句法，但还没有建立起对低频事实实体的正确关联。
+
+## 许可证
+
+- **代码**：Apache-2.0。可以使用、派生仓库并在此基础上构建自己的项目。
+- **权重**：CC-BY-NC-4.0。SFT 混合数据包含 DailyDialog（CC BY-NC-SA 4.0）和 Tulu-3 的非商业子集，因此最终权重不可用于商业产品。
+- **自定义 SFT 数据（`lyra_sft.jsonl`）**：CC0（公有领域）。可自由使用这份身份数据集。
