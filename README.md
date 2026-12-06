@@ -1,4 +1,4 @@
-# Lyra-326M
+# Lyra-326M 训练指南
 
 Lyra-326M 是 3.26 亿参数的 Decoder-only Transformer。
 
@@ -12,6 +12,28 @@ Lyra-326M 是 3.26 亿参数的 Decoder-only Transformer。
 
 - 基础模型：[luka0x12/Lyra-326M-base](https://huggingface.co/luka0x12/Lyra-326M-base)
 - 指令模型：[luka0x12/Lyra-326M-Instruct](https://huggingface.co/luka0x12/Lyra-326M-Instruct)
+
+## 数据集
+
+- **Corpus**: 
+    - 70% FineWeb-Edu
+    - 20% Cosmopedia v2
+    - 10% Python-Edu (6.4B tokens total)
+
+## 模型结构
+
+
+
+Lyra 是 Decoder-only 架构，全部手写：
+
+- 归一化：RMSNorm，比LayerNorm更快更稳
+- 激活函数：SwiGLU，Llama同款，表达力更强
+- 注意力稳定：QK-norm，防止注意力分数爆炸
+- 残差：Residual scaling，深层网络训练稳定性的保险丝
+- 数据管线：流式加载 + 零拷贝memmap，32GB内存也能喂6.4B tokens
+- 断点续训：[last.pt](http://last.pt) + [best.pt](http://best.pt) 双存档，崩溃不丢进度
+
+
 
 ## 训练过程
 
