@@ -15,10 +15,31 @@ Lyra-326M 是 3.26 亿参数的 Decoder-only Transformer。
 
 ## 数据集
 
-- **Corpus**: 
-    - 70% FineWeb-Edu
-    - 20% Cosmopedia v2
-    - 10% Python-Edu (6.4B tokens total)
+**预训练 Corpus**: 
+
+- 70% FineWeb-Edu
+- 20% Cosmopedia v2
+- 10% Python-Edu (6.4B tokens total)
+
+
+
+\`uv run data.py\` 提示语料构成
+
+
+
+| 数据集 | 规模 | 来源 | 子集/配置 |
+
+|---|---|---|---|
+
+| fineweb-edu | 2.10B | HuggingFaceFW/fineweb-edu | sample-10BT |
+
+| cosmopedia-v2 | 0.60B | HuggingFaceTB/smollm-corpus | cosmopedia-v2 |
+
+| python-edu | 0.30B | HuggingFaceTB/smollm-corpus | python-edu |
+
+| **合计** | **3.00B tokens** | — | vocab 16384 |
+
+
 
 ## 模型结构
 
