@@ -1,25 +1,62 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lyra-326M - Technical Documentation</title>
-    <meta name="description" content="Technical documentation for Lyra-326M, a from-scratch Transformer trained on a single RTX 3060 Ti.">
+    <title>Lyra-326M · 技术文档</title>
+    <meta name="description" content="Lyra-326M 技术文档：一个在单张 RTX 3060 Ti 上从零训练的 Transformer。">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script>
+        // Applied before first paint so the stored theme wins without a flash.
+        (function () {
+            try {
+                var t = localStorage.getItem('lyra-theme');
+                if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+                var l = localStorage.getItem('lyra-lang');
+                if (l === 'en' || l === 'zh') document.documentElement.lang = l;
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
     <nav class="nav">
         <div class="nav-inner">
             <a href="#" class="logo">Lyra<span>326M</span></a>
-            <div class="nav-links">
-                <a href="#architecture">Architecture</a>
-                <a href="#training">Training</a>
-                <a href="#ledger">Failure Ledger</a>
-                <a href="#usage">Usage</a>
-                <a href="https://github.com/luka0x12/Lyra" target="_blank" rel="noopener">GitHub ↗</a>
+            <div class="nav-right">
+                <div class="nav-links">
+                    <a href="#architecture" data-i18n="nav.arch">架构</a>
+                    <a href="#training" data-i18n="nav.training">训练</a>
+                    <a href="#ledger" data-i18n="nav.ledger">踩坑记录</a>
+                    <a href="#usage" data-i18n="nav.usage">使用</a>
+                    <a href="https://github.com/luka0x12/Lyra" target="_blank" rel="noopener">GitHub ↗</a>
+                </div>
+                <div class="nav-tools">
+                    <button type="button" class="tool-btn" id="langToggle"
+                            aria-label="切换到英文" title="切换到英文">EN</button>
+                    <button type="button" class="tool-btn" id="themeToggle"
+                            data-i18n-aria="tool.theme" data-i18n-title="tool.theme"
+                            aria-label="切换主题" title="切换主题">
+                        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4.2"/>
+                            <g stroke-linecap="round">
+                                <line x1="12" y1="2.2" x2="12" y2="5"/>
+                                <line x1="12" y1="19" x2="12" y2="21.8"/>
+                                <line x1="2.2" y1="12" x2="5" y2="12"/>
+                                <line x1="19" y1="12" x2="21.8" y2="12"/>
+                                <line x1="5.1" y1="5.1" x2="7.1" y2="7.1"/>
+                                <line x1="16.9" y1="16.9" x2="18.9" y2="18.9"/>
+                                <line x1="5.1" y1="18.9" x2="7.1" y2="16.9"/>
+                                <line x1="16.9" y1="7.1" x2="18.9" y2="5.1"/>
+                            </g>
+                        </svg>
+                        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
     </nav>
@@ -27,61 +64,149 @@
     <main>
         <header class="hero">
             <p class="eyebrow">PTL-1 · NINE-SEVEN</p>
-            <h1>A 326M-parameter Transformer trained from scratch on one RTX 3060 Ti.</h1>
-            <p class="lede">Lyra is a decoder-only language model trained on 6.4 billion tokens. This documentation covers the architecture, the training pipeline, and the engineering failures encountered and resolved during development.</p>
-            
+            <h1 data-i18n="hero.h1">一个 3.26 亿参数的 Transformer，在单张 RTX 3060 Ti 上从零训练完成。</h1>
+            <p class="lede" data-i18n="hero.lede">Lyra 是一个 decoder-only 语言模型，在 64 亿 token 上训练。本文档覆盖模型架构、训练流水线，以及开发过程中遇到并解决的工程故障。</p>
+
             <div class="stats">
                 <div class="stat">
                     <span class="stat-val">326,160,384</span>
-                    <span class="stat-label">Parameters</span>
+                    <span class="stat-label" data-i18n="stat.params">参数量</span>
                 </div>
                 <div class="stat">
                     <span class="stat-val">6.4B</span>
-                    <span class="stat-label">Token Budget</span>
+                    <span class="stat-label" data-i18n="stat.tokens">Token 预算</span>
                 </div>
                 <div class="stat">
                     <span class="stat-val">10,000</span>
-                    <span class="stat-label">Tokens / sec</span>
+                    <span class="stat-label" data-i18n="stat.tps">Tokens / 秒</span>
                 </div>
                 <div class="stat">
                     <span class="stat-val">178h</span>
-                    <span class="stat-label">Wall Clock</span>
+                    <span class="stat-label" data-i18n="stat.hours">实际耗时</span>
                 </div>
             </div>
         </header>
 
         <section id="architecture" class="section">
-            <h2>Architecture</h2>
-            <p>Lyra follows the standard decoder-only Transformer paradigm, with four specific substitutions to improve training stability and inference efficiency at this scale.</p>
-            
+            <h2 data-i18n="arch.h2">架构</h2>
+            <p data-i18n="arch.p">Lyra 遵循标准的 decoder-only Transformer 范式，并做了四处替换，以提升该规模下的训练稳定性与推理效率。</p>
+
             <div class="grid-2">
                 <div class="card">
-                    <h3>Dimensions</h3>
+                    <h3 data-i18n="arch.dims">维度</h3>
                     <ul class="spec-list">
-                        <li><span>Layers</span><span>24</span></li>
-                        <li><span>Attention Heads</span><span>16</span></li>
-                        <li><span>Head Dimension</span><span>64</span></li>
-                        <li><span>Hidden Width</span><span>1024</span></li>
-                        <li><span>SwiGLU Intermediate</span><span>2816</span></li>
-                        <li><span>Context Window</span><span>1024 tokens</span></li>
-                        <li><span>Vocabulary</span><span>16,384 (BPE)</span></li>
+                        <li><span data-i18n="spec.layers">层数</span><span>24</span></li>
+                        <li><span data-i18n="spec.heads">注意力头数</span><span>16</span></li>
+                        <li><span data-i18n="spec.headdim">头维度</span><span>64</span></li>
+                        <li><span data-i18n="spec.width">隐藏宽度</span><span>1024</span></li>
+                        <li><span data-i18n="spec.swiglu">SwiGLU 中间宽度</span><span>2816</span></li>
+                        <li><span data-i18n="spec.ctx">上下文窗口</span><span data-i18n="spec.ctxval">1024 tokens</span></li>
+                        <li><span data-i18n="spec.vocab">词表</span><span data-i18n="spec.vocabval">16,384（BPE）</span></li>
                     </ul>
                 </div>
                 <div class="card">
-                    <h3>Key Mechanisms</h3>
+                    <h3 data-i18n="arch.mech">关键机制</h3>
                     <ul class="spec-list">
-                        <li><span>Normalization</span><span>RMSNorm</span></li>
-                        <li><span>Attention</span><span>Causal + QK-Norm</span></li>
-                        <li><span>Positions</span><span>Learned Absolute</span></li>
-                        <li><span>Residuals</span><span>Scaled by 1/√24</span></li>
-                        <li><span>Output Head</span><span>Tied to Embeddings</span></li>
-                        <li><span>Tokenizer</span><span>SentencePiece</span></li>
-                        <li><span>Byte Fallback</span><span>Enabled</span></li>
+                        <li><span data-i18n="spec.norm">归一化</span><span>RMSNorm</span></li>
+                        <li><span data-i18n="spec.attn">注意力</span><span data-i18n="spec.attnval">因果 + QK-Norm</span></li>
+                        <li><span data-i18n="spec.pos">位置编码</span><span data-i18n="spec.posval">可学习绝对位置</span></li>
+                        <li><span data-i18n="spec.resid">残差</span><span data-i18n="spec.residval">按 1/√24 缩放</span></li>
+                        <li><span data-i18n="spec.head">输出头</span><span data-i18n="spec.headval">与词嵌入绑定</span></li>
+                        <li><span data-i18n="spec.tok">分词器</span><span>SentencePiece</span></li>
+                        <li><span data-i18n="spec.byte">字节回退</span><span data-i18n="spec.byteval">启用</span></li>
                     </ul>
                 </div>
             </div>
 
-            <h3>The Math</h3>
+            <h3 data-i18n="arch.forward">前向传播</h3>
+            <figure class="figure">
+                <div class="diagram-wrap">
+<svg class="arch-diagram" viewBox="0 0 900 880" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dgTitle dgDesc">
+  <title id="dgTitle">Lyra-326M forward pass</title>
+  <desc id="dgDesc">Token ids enter a token embedding and a learned absolute position embedding. The sum passes through 24 transformer blocks, each containing an RMSNorm plus Attention sublayer and an RMSNorm plus SwiGLU sublayer, both with residual connections scaled by one over the square root of 24. A final RMSNorm and a tied linear head produce logits.</desc>
+
+  <defs>
+    <marker id="dgArrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="dg-arrowhead"/>
+    </marker>
+  </defs>
+
+  <!-- input -->
+  <text x="450" y="30" class="dg-t" text-anchor="middle" data-i18n="dg.tokens">token ids (B, T)</text>
+  <text x="450" y="52" class="dg-t dg-sm dg-muted" text-anchor="middle" data-i18n="dg.pos">T ≤ 1024 · 可学习绝对位置</text>
+  <line x1="450" y1="64" x2="450" y2="84" class="dg-line" marker-end="url(#dgArrow)"/>
+
+  <!-- embeddings -->
+  <rect x="250" y="88" width="400" height="80" rx="8" class="dg-node"/>
+  <text x="450" y="117" class="dg-t" text-anchor="middle">wte · Embedding(16384 → 1024)</text>
+  <text x="450" y="142" class="dg-t" text-anchor="middle">+ wpe · Embedding(1024 → 1024)</text>
+  <text x="666" y="117" class="dg-t dg-sm dg-muted">16,777,216</text>
+  <text x="666" y="142" class="dg-t dg-sm dg-muted">1,048,576</text>
+
+  <line x1="450" y1="168" x2="450" y2="194" class="dg-line" marker-end="url(#dgArrow)"/>
+  <text x="666" y="185" class="dg-t dg-sm dg-muted">x (B, T, 1024)</text>
+
+  <!-- transformer block -->
+  <rect x="120" y="198" width="660" height="412" rx="10" class="dg-frame"/>
+  <text x="140" y="224" class="dg-t dg-acc-t">Block × 24</text>
+  <text x="760" y="224" class="dg-t dg-sm dg-muted" text-anchor="end" data-i18n="dg.scalenote">pre-norm · 分支输出缩放 × 0.204</text>
+
+  <path d="M 450 198 V 238 H 140 V 285 H 152" class="dg-line" marker-end="url(#dgArrow)"/>
+
+  <!-- sublayer 1 : attention -->
+  <rect x="155" y="268" width="100" height="34" rx="6" class="dg-node"/>
+  <text x="205" y="290" class="dg-t" text-anchor="middle">RMSNorm</text>
+  <line x1="255" y1="285" x2="272" y2="285" class="dg-line" marker-end="url(#dgArrow)"/>
+  <rect x="275" y="268" width="245" height="34" rx="6" class="dg-node"/>
+  <text x="397" y="290" class="dg-t" text-anchor="middle" data-i18n="dg.attn">Attention · QK-Norm(64)</text>
+  <line x1="520" y1="285" x2="537" y2="285" class="dg-line" marker-end="url(#dgArrow)"/>
+  <rect x="540" y="268" width="80" height="34" rx="6" class="dg-accent"/>
+  <text x="580" y="290" class="dg-t dg-acc-t" text-anchor="middle">× 1/√24</text>
+  <line x1="620" y1="285" x2="637" y2="285" class="dg-line" marker-end="url(#dgArrow)"/>
+  <circle cx="655" cy="285" r="15" class="dg-node"/>
+  <text x="655" y="291" class="dg-t dg-plus" text-anchor="middle">+</text>
+
+  <path d="M 152 285 V 330 H 655 V 302" class="dg-line" marker-end="url(#dgArrow)"/>
+  <path d="M 670 285 H 700 V 380 H 140 V 445 H 152" class="dg-line" marker-end="url(#dgArrow)"/>
+
+  <!-- sublayer 2 : mlp -->
+  <rect x="155" y="428" width="100" height="34" rx="6" class="dg-node"/>
+  <text x="205" y="450" class="dg-t" text-anchor="middle">RMSNorm</text>
+  <line x1="255" y1="445" x2="272" y2="445" class="dg-line" marker-end="url(#dgArrow)"/>
+  <rect x="275" y="428" width="245" height="34" rx="6" class="dg-node"/>
+  <text x="397" y="450" class="dg-t" text-anchor="middle">SwiGLU · 1024 → 2816 → 1024</text>
+  <line x1="520" y1="445" x2="537" y2="445" class="dg-line" marker-end="url(#dgArrow)"/>
+  <rect x="540" y="428" width="80" height="34" rx="6" class="dg-accent"/>
+  <text x="580" y="450" class="dg-t dg-acc-t" text-anchor="middle">× 1/√24</text>
+  <line x1="620" y1="445" x2="637" y2="445" class="dg-line" marker-end="url(#dgArrow)"/>
+  <circle cx="655" cy="445" r="15" class="dg-node"/>
+  <text x="655" y="451" class="dg-t dg-plus" text-anchor="middle">+</text>
+
+  <path d="M 152 445 V 490 H 655 V 462" class="dg-line" marker-end="url(#dgArrow)"/>
+  <path d="M 670 445 H 700 V 560 H 450 V 644" class="dg-line" marker-end="url(#dgArrow)"/>
+
+  <!-- head -->
+  <rect x="250" y="648" width="400" height="60" rx="8" class="dg-node"/>
+  <text x="450" y="683" class="dg-t" text-anchor="middle">RMSNorm · ln_f</text>
+  <text x="666" y="683" class="dg-t dg-sm dg-muted">1,024</text>
+
+  <line x1="450" y1="708" x2="450" y2="732" class="dg-line" marker-end="url(#dgArrow)"/>
+
+  <rect x="250" y="736" width="400" height="60" rx="8" class="dg-node"/>
+  <text x="450" y="771" class="dg-t" text-anchor="middle">lm_head · Linear(1024 → 16384)</text>
+  <text x="666" y="771" class="dg-t dg-sm dg-muted" data-i18n="dg.tied">与 wte 权重绑定</text>
+
+  <line x1="450" y1="796" x2="450" y2="820" class="dg-line" marker-end="url(#dgArrow)"/>
+  <text x="450" y="846" class="dg-t dg-acc-t" text-anchor="middle">logits (B, T, 16384)</text>
+</svg>
+                </div>
+                <figcaption data-i18n-html="arch.figcap">
+                    图中每个参数量都是通过 <code>sum(p.numel() for p in module.parameters())</code> 实测得到的。一个 Block 内的两条分支都是 pre-norm，并且都会把输出按 <code>1/&radic;24 &asymp; 0.204</code> 衰减后再加回残差流。
+                </figcaption>
+            </figure>
+
+            <h3 data-i18n="arch.math">数学定义</h3>
             <pre><code># RMSNorm (No mean subtraction)
 y = x / sqrt(mean(x²) + 1e-5) ⊙ g
 
@@ -93,10 +218,10 @@ x ← x + (1 / sqrt(24)) * Sublayer(RMSNorm(x))</code></pre>
         </section>
 
         <section id="training" class="section">
-            <h2>Training Pipeline</h2>
-            <p>The model was trained in two distinct phases: raw next-token prediction, followed by supervised fine-tuning (SFT) with masked loss.</p>
+            <h2 data-i18n="train.h2">训练流水线</h2>
+            <p data-i18n="train.p">模型分两个阶段训练：先做原始的下一 token 预测，随后是带损失掩码的监督微调（SFT）。</p>
 
-            <h3>Phase 1: Pretraining</h3>
+            <h3 data-i18n="train.p1">阶段 1：预训练</h3>
             <div class="data-mix">
                 <div class="mix-bar">
                     <div class="seg web" style="width: 70%">FineWeb-Edu (70%)</div>
@@ -105,79 +230,79 @@ x ← x + (1 / sqrt(24)) * Sublayer(RMSNorm(x))</code></pre>
                 </div>
             </div>
             <ul class="bullet-list">
-                <li><strong>Optimizer:</strong> AdamW (β₁=0.9, β₂=0.95, wd=0.1)</li>
-                <li><strong>Learning Rate:</strong> 6e-4 peak, 2000-step warmup, cosine decay to 6e-5</li>
-                <li><strong>Batch Size:</strong> 4 micro-batches × 8 accumulation = 32,768 tokens/step</li>
-                <li><strong>Precision:</strong> bf16 autocast, fp32 master weights</li>
-                <li><strong>Checkpointing:</strong> Full activation checkpointing to fit 8GB VRAM</li>
+                <li data-i18n-html="train.opt.v"><strong>优化器：</strong>AdamW（β₁=0.9, β₂=0.95, wd=0.1）</li>
+                <li data-i18n-html="train.lr.v"><strong>学习率：</strong>峰值 6e-4，2000 步线性预热，余弦衰减到 6e-5</li>
+                <li data-i18n-html="train.bs.v"><strong>批次：</strong>4 个 micro-batch × 8 次累积 = 每步 32,768 token</li>
+                <li data-i18n-html="train.prec.v"><strong>精度：</strong>bf16 autocast，fp32 主权重</li>
+                <li data-i18n-html="train.ckpt.v"><strong>激活重计算：</strong>全量 checkpoint 以塞进 8 GB 显存</li>
             </ul>
 
-            <h3>Phase 2: Supervised Fine-Tuning (SFT-1)</h3>
-            <p>The base model was fine-tuned on ~78,000 examples. Loss was strictly masked to assistant tokens; the model is never penalized for failing to predict the user's prompt.</p>
+            <h3 data-i18n="train.p2">阶段 2：监督微调（SFT-1）</h3>
+            <p data-i18n="train.p2p">基座模型在约 7.8 万条样本上微调。损失严格掩码到 assistant token，模型不会因为预测不出用户提问而被惩罚。</p>
             <ul class="bullet-list">
-                <li><strong>Learning Rate:</strong> 5e-5 peak, 3% warmup, cosine decay</li>
-                <li><strong>Epochs:</strong> 3</li>
-                <li><strong>Sources:</strong> Tulu-3, OpenOrca, SciQ, DailyDialog, Python-18k, and a custom 1,000-example identity/honesty set.</li>
+                <li data-i18n-html="train.lr2.v"><strong>学习率：</strong>峰值 5e-5，3% 预热，余弦衰减</li>
+                <li data-i18n-html="train.epochs.v"><strong>轮数：</strong>3</li>
+                <li data-i18n-html="train.sources.v"><strong>数据来源：</strong>Tulu-3、OpenOrca、SciQ、DailyDialog、Python-18k，以及自建的 1000 条身份/诚实度数据集。</li>
             </ul>
         </section>
 
         <section id="ledger" class="section">
-            <h2>The Failure Ledger</h2>
-            <p>Building a training pipeline from scratch on constrained hardware surfaces every edge case in PyTorch. These are the 9 major defects encountered, and how they were resolved.</p>
+            <h2 data-i18n="ledger.h2">踩坑记录</h2>
+            <p data-i18n="ledger.p">在受限硬件上从零搭建训练流水线，会踩遍 PyTorch 的每一个边角。以下是遇到的 9 个主要故障，以及各自的修复方式。</p>
 
             <div class="ledger">
                 <details class="ledger-item">
-                    <summary><span class="num">01</span> The 8x Loss Illusion</summary>
-                    <p>The dashboard displayed a loss of ~35.0, while validation was ~4.4. <strong>Cause:</strong> The GPU accumulator summed one mean-loss per <em>micro-step</em> (8 per optimizer step), but the readout only divided by the number of optimizer steps. <strong>Fix:</strong> Divide the running sum by <code>nwin * accum_steps</code>.</p>
+                    <summary><span class="num">01</span> <span data-i18n="l1.t">8 倍损失幻觉</span></summary>
+                    <p data-i18n-html="l1.b">面板显示 loss 约 35.0，而验证集只有约 4.4。<strong>原因：</strong>GPU 累加器按 <em>micro-step</em> 累加了 8 次平均损失，但读数时只除以了优化器步数。<strong>修复：</strong>把累加和除以 <code>nwin * accum_steps</code>。</p>
                 </details>
                 <details class="ledger-item">
-                    <summary><span class="num">02</span> The Resume Rewind</summary>
-                    <p>Restarting with <code>--resume</code> silently threw away 10 hours of compute. <strong>Cause:</strong> <code>best.pt</code> only updated when validation improved. During long flat stretches, it went stale, and <code>--resume</code> loaded the old file. <strong>Fix:</strong> Introduced <code>last.pt</code> which saves every 500 steps regardless of validation metrics. Resume prefers <code>last.pt</code>.</p>
+                    <summary><span class="num">02</span> <span data-i18n="l2.t">断点回退事故</span></summary>
+                    <p data-i18n-html="l2.b">用 <code>--resume</code> 重启时静默丢掉了 10 小时算力。<strong>原因：</strong><code>best.pt</code> 只在验证指标提升时才更新，长时间平坦期里它一直是旧的，而 <code>--resume</code> 加载了它。<strong>修复：</strong>新增 <code>last.pt</code>，每 500 步无条件保存，续传优先读 <code>last.pt</code>。</p>
                 </details>
                 <details class="ledger-item">
-                    <summary><span class="num">03</span> Data Prep OOM at 645M Tokens</summary>
-                    <p>The data builder was killed by the OS on a 32GB machine. <strong>Cause:</strong> Holding token IDs in Python lists consumes ~36 bytes per integer. <strong>Fix:</strong> Streamed documents through a generator and flushed raw <code>int32</code> binary chunks directly to disk every 4M tokens. Peak RAM dropped to &lt;1GB.</p>
+                    <summary><span class="num">03</span> <span data-i18n="l3.t">数据准备在 6.45 亿 token 处 OOM</span></summary>
+                    <p data-i18n-html="l3.b">数据构建脚本被 32 GB 机器的 OS 杀掉。<strong>原因：</strong>用 Python list 存 token id 时每个整数约占 36 字节。<strong>修复：</strong>改成生成器流式读文档，每 400 万 token 直接把 <code>int32</code> 二进制块刷到磁盘，峰值内存降到 1 GB 以下。</p>
                 </details>
                 <details class="ledger-item">
-                    <summary><span class="num">04</span> CUDAGraph Collisions</summary>
-                    <p><code>torch.compile(mode="max-autotune")</code> crashed on step 2. <strong>Cause:</strong> Max-autotune enables CUDA graphs, which require static memory addresses. Gradient accumulation with <code>set_to_none=True</code> frees and reallocates <code>.grad</code> tensors, breaking the graph. <strong>Fix:</strong> Reverted to <code>mode="default"</code>.</p>
+                    <summary><span class="num">04</span> <span data-i18n="l4.t">CUDAGraph 冲突</span></summary>
+                    <p data-i18n-html="l4.b"><code>torch.compile(mode="max-autotune")</code> 在第 2 步就崩了。<strong>原因：</strong>max-autotune 会启用 CUDA graphs，而它要求静态内存地址；梯度累积配合 <code>set_to_none=True</code> 会释放并重新分配 <code>.grad</code> 张量，直接破坏已捕获的图。<strong>修复：</strong>退回 <code>mode="default"</code>。</p>
                 </details>
                 <details class="ledger-item">
-                    <summary><span class="num">05</span> The 134MB OOM</summary>
-                    <p>Out of memory errors at exactly 128MB allocations. <strong>Cause:</strong> The cross-entropy loss function was manually casting logits to <code>.float()</code> in Python, materializing a massive 134MB fp32 tensor before the kernel ran. <strong>Fix:</strong> Removed the manual cast. <code>F.cross_entropy</code> handles bf16 natively and upcasts internally.</p>
+                    <summary><span class="num">05</span> <span data-i18n="l5.t">134 MB 的 OOM</span></summary>
+                    <p data-i18n-html="l5.b">总是在分配 128 MB 时爆显存。<strong>原因：</strong>交叉熵损失在 Python 里手动把 logits <code>.float()</code>，在 kernel 执行前就物化了一个 134 MB 的 fp32 张量。<strong>修复：</strong>删掉手动转换，<code>F.cross_entropy</code> 原生支持 bf16，内部会自行升精度。</p>
                 </details>
                 <details class="ledger-item">
-                    <summary><span class="num">06</span> Punctuation Soup</summary>
-                    <p>Generation output <code>⁇ user|> |||||||||</code>. <strong>Cause:</strong> The streaming data pipeline dropped the regex split for chat markers, meaning the literal text <code>&lt;|user|&gt;</code> was tokenized as standard subwords instead of reserved IDs 3 and 4. <strong>Fix:</strong> Restored the marker split in the tokenizer wrapper.</p>
+                    <summary><span class="num">06</span> <span data-i18n="l6.t">标点符号汤</span></summary>
+                    <p data-i18n-html="l6.b">生成结果变成 <code>⁇ user|&gt; |||||||||</code>。<strong>原因：</strong>流式数据管线漏掉了 chat 标记的正则切分，导致字面量 <code>&lt;|user|&gt;</code> 被当成普通子词而不是保留 id 3/4。<strong>修复：</strong>在 tokenizer 封装里恢复标记切分。</p>
                 </details>
                 <details class="ledger-item">
-                    <summary><span class="num">07</span> Checkpoint Memory Leak</summary>
-                    <p>Resuming from a checkpoint immediately caused an OOM. <strong>Cause:</strong> <code>torch.load(..., map_location="cuda")</code> loaded the 1.3GB checkpoint into VRAM, and the local variable <code>c</code> was never deleted, keeping a second copy of the weights alive. <strong>Fix:</strong> Load to CPU (<code>map_location="cpu"</code>), copy to model, then <code>del c</code>.</p>
+                    <summary><span class="num">07</span> <span data-i18n="l7.t">Checkpoint 内存泄漏</span></summary>
+                    <p data-i18n-html="l7.b">从 checkpoint 续传时立刻 OOM。<strong>原因：</strong><code>torch.load(..., map_location="cuda")</code> 把 1.3 GB 的 checkpoint 直接读进显存，而局部变量 <code>c</code> 从未删除，等于又留了一份权重。<strong>修复：</strong>先加载到 CPU（<code>map_location="cpu"</code>），拷进模型后 <code>del c</code>。</p>
                 </details>
                 <details class="ledger-item">
-                    <summary><span class="num">08</span> Dynamic Shape Thrashing</summary>
-                    <p>SFT training was 4x slower than pretraining and VRAM kept climbing. <strong>Cause:</strong> The SFT batch builder grouped examples by exact token length, resulting in hundreds of unique sequence lengths. <code>torch.compile</code> recompiled the graph for every new shape. <strong>Fix:</strong> Snapped sequence lengths to 6 static buckets (128, 256, 384, 512, 768, 1024) and padded to the bucket ceiling.</p>
+                    <summary><span class="num">08</span> <span data-i18n="l8.t">动态形状抖动</span></summary>
+                    <p data-i18n-html="l8.b">SFT 比预训练慢 4 倍，而且显存持续上涨。<strong>原因：</strong>SFT 批次构建按精确 token 长度分组，产生了上百种不同序列长度，<code>torch.compile</code> 为每种新形状重新编译。<strong>修复：</strong>把长度吸附到 6 个静态桶（128、256、384、512、768、1024），补齐到桶上限。</p>
                 </details>
                 <details class="ledger-item">
-                    <summary><span class="num">09</span> Random Validation Noise</summary>
-                    <p>Validation loss bounced wildly, making it impossible to tell if the model was improving. <strong>Cause:</strong> <code>evaluate()</code> drew fresh random windows from the validation set on every call. <strong>Fix:</strong> Generated a fixed set of random seeds at startup to evaluate the exact same validation windows every time.</p>
+                    <summary><span class="num">09</span> <span data-i18n="l9.t">验证集随机噪声</span></summary>
+                    <p data-i18n-html="l9.b">验证损失剧烈跳动，根本无法判断模型是否在进步。<strong>原因：</strong>每次调用 <code>evaluate()</code> 都重新随机抽取验证窗口。<strong>修复：</strong>启动时生成一组固定随机种子，每次评估都打分完全相同的窗口。</p>
                 </details>
             </div>
         </section>
 
         <section id="usage" class="section">
-            <h2>Usage</h2>
-            <p>Lyra uses a custom architecture and is not natively supported by the <code>transformers</code> library. You must use the provided <code>model.py</code> and <code>lyra_tokenizer.py</code> files.</p>
+            <h2 data-i18n="usage.h2">使用</h2>
+            <p data-i18n-html="usage.p">Lyra 使用自定义架构，<code>transformers</code> 库无法直接加载，必须使用随附的 <code>model.py</code> 与 <code>lyra_tokenizer.py</code>。</p>
 
-            <h3>Installation</h3>
+            <h3 data-i18n="usage.install">安装</h3>
             <pre><code>git clone https://huggingface.co/luka0x12/Lyra-326M-Instruct
 cd Lyra-326M-Instruct
 pip install torch safetensors sentencepiece numpy</code></pre>
 
-            <h3>Interactive Chat</h3>
+            <h3 data-i18n="usage.chat">交互式聊天</h3>
             <pre><code>python chat.py</code></pre>
 
-            <h3>Python API</h3>
+            <h3 data-i18n="usage.api">Python API</h3>
             <pre><code>import torch
 from model import GPT, GPTConfig
 from lyra_tokenizer import Tokenizer
@@ -205,9 +330,10 @@ with torch.no_grad():
     </main>
 
     <footer class="footer">
-        <p>Built by <a href="https://github.com/luka0x12" target="_blank">Luka</a>. Weights licensed under CC-BY-NC-4.0. Code licensed under Apache-2.0.</p>
+        <p data-i18n-html="footer.p">由 <a href="https://github.com/luka0x12" target="_blank">Luka</a> 构建。权重以 CC-BY-NC-4.0 授权，代码以 Apache-2.0 授权。</p>
     </footer>
 
+    <script src="i18n.js"></script>
     <script src="main.js"></script>
 </body>
 </html>
