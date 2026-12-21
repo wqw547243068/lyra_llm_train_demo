@@ -1,12 +1,68 @@
+/* ---------------------------------------------------------------
+   Lyra-326M documentation stylesheet
+   Light is the default theme; dark is selected via html[data-theme].
+   --------------------------------------------------------------- */
+
 :root {
+    color-scheme: light;
+
+    --bg: #ffffff;
+    --surface: #f6f6f7;
+    --surface-2: #fbfbfc;
+    --border: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --text: #18181b;
+    --muted: #52525b;
+    --accent: #0d9488;
+    --accent-soft: rgba(13, 148, 136, 0.08);
+    --accent-line: rgba(13, 148, 136, 0.40);
+    --nav-bg: rgba(255, 255, 255, 0.82);
+    --code-bg: #f6f6f7;
+    --code-text: #27272a;
+
+    /* diagram primitives */
+    --dg-node-fill: #ffffff;
+    --dg-node-stroke: var(--border-strong);
+    --dg-text: #18181b;
+    --dg-muted: #52525b;
+    --dg-line: #a1a1aa;
+    --dg-arrow: #71717a;
+    --dg-plus: #3f3f46;
+    --dg-acc-fill: var(--accent-soft);
+    --dg-acc-stroke: var(--accent-line);
+    --dg-acc-text: var(--accent);
+
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
     --bg: #09090b;
     --surface: #18181b;
+    --surface-2: #1a1a1e;
     --border: #27272a;
+    --border-strong: #3f3f46;
     --text: #fafafa;
     --muted: #a1a1aa;
     --accent: #2dd4bf;
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    --accent-soft: rgba(45, 212, 191, 0.10);
+    --accent-line: rgba(45, 212, 191, 0.45);
+    --nav-bg: rgba(9, 9, 11, 0.80);
+    --code-bg: #18181b;
+    --code-text: #e4e4e7;
+
+    --dg-node-fill: #202024;
+    --dg-node-stroke: #3f3f46;
+    --dg-text: #fafafa;
+    --dg-muted: #a1a1aa;
+    --dg-line: #52525b;
+    --dg-arrow: #71717a;
+    --dg-plus: #d4d4d8;
+    --dg-acc-fill: rgba(45, 212, 191, 0.10);
+    --dg-acc-stroke: rgba(45, 212, 191, 0.45);
+    --dg-acc-text: #2dd4bf;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -19,6 +75,7 @@ body {
     color: var(--text);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 a { color: var(--accent); text-decoration: none; }
@@ -29,8 +86,9 @@ a:hover { text-decoration: underline; }
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(9, 9, 11, 0.8);
+    background: var(--nav-bg);
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
 }
 .nav-inner {
@@ -40,22 +98,68 @@ a:hover { text-decoration: underline; }
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1.5rem;
 }
 .logo {
     font-family: var(--font-mono);
     font-weight: 600;
     font-size: 1.1rem;
     color: var(--text);
+    white-space: nowrap;
 }
 .logo span { color: var(--muted); font-weight: 400; }
+
+.nav-right { display: flex; align-items: center; gap: 1.25rem; }
 .nav-links { display: flex; gap: 1.5rem; font-size: 0.9rem; }
-.nav-links a { color: var(--muted); }
+.nav-links a { color: var(--muted); white-space: nowrap; }
 .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+.nav-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--border);
+}
+.tool-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.35rem;
+    height: 2rem;
+    padding: 0 0.55rem;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+.tool-btn:hover { color: var(--text); border-color: var(--muted); background: var(--surface); }
+.tool-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#langToggle { min-width: 3rem; letter-spacing: 0.02em; }
+
+.icon {
+    width: 15px;
+    height: 15px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+}
+.icon-moon { fill: currentColor; stroke: none; }
+html[data-theme="light"] .icon-moon { display: none; }
+html[data-theme="dark"] .icon-sun { display: none; }
 
 /* Layout */
 main { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
 .section { padding: 5rem 0; border-bottom: 1px solid var(--border); }
 .section:last-child { border-bottom: none; }
+.section[id] { scroll-margin-top: 4.5rem; }
 
 /* Hero */
 .hero { padding: 6rem 0 4rem; }
@@ -69,7 +173,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
 .hero h1 {
     font-size: 2.5rem;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.25;
     margin-bottom: 1.5rem;
     max-width: 800px;
 }
@@ -94,10 +198,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
     font-weight: 600;
     color: var(--text);
 }
-.stat-label {
-    font-size: 0.85rem;
-    color: var(--muted);
-}
+.stat-label { font-size: 0.85rem; color: var(--muted); }
 
 /* Typography */
 h2 { font-size: 1.8rem; font-weight: 600; margin-bottom: 1rem; }
@@ -109,7 +210,7 @@ p { color: var(--muted); margin-bottom: 1rem; }
 @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
 
 .card {
-    background: var(--surface);
+    background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 1.5rem;
@@ -120,17 +221,18 @@ p { color: var(--muted); margin-bottom: 1rem; }
 .spec-list li {
     display: flex;
     justify-content: space-between;
+    gap: 1rem;
     padding: 0.5rem 0;
     border-bottom: 1px solid var(--border);
     font-size: 0.95rem;
 }
 .spec-list li:last-child { border-bottom: none; }
 .spec-list span:first-child { color: var(--muted); }
-.spec-list span:last-child { font-family: var(--font-mono); color: var(--text); }
+.spec-list span:last-child { font-family: var(--font-mono); color: var(--text); text-align: right; }
 
 /* Code Blocks */
 pre {
-    background: var(--surface);
+    background: var(--code-bg);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 1.5rem;
@@ -142,9 +244,9 @@ code {
     font-family: var(--font-mono);
     font-size: 0.85rem;
     line-height: 1.6;
-    color: #e4e4e7;
+    color: var(--code-text);
 }
-p code, li code {
+p code, li code, figcaption code {
     background: var(--surface);
     padding: 0.2em 0.4em;
     border-radius: 4px;
@@ -157,16 +259,59 @@ p code, li code {
     top: 0.75rem;
     right: 0.75rem;
     background: var(--bg);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     color: var(--muted);
     padding: 0.3rem 0.6rem;
     border-radius: 4px;
     font-size: 0.75rem;
     font-family: var(--font-sans);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: color 0.2s, border-color 0.2s;
+    opacity: 0.75;
 }
-.copy-btn:hover { color: var(--text); border-color: var(--muted); }
+.copy-btn:hover { color: var(--text); border-color: var(--muted); opacity: 1; }
+
+/* Architecture Diagram */
+.figure { margin: 2rem 0; }
+.diagram-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem 1rem;
+    overflow-x: auto;
+}
+.arch-diagram {
+    display: block;
+    width: 100%;
+    min-width: 680px;
+    height: auto;
+    margin: 0 auto;
+}
+.figure figcaption {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.85rem;
+    line-height: 1.6;
+}
+.figure figcaption code {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.1em 0.3em;
+    font-size: 0.9em;
+}
+
+/* SVG diagram primitives (driven by the theme variables above) */
+.dg-node    { fill: var(--dg-node-fill); stroke: var(--dg-node-stroke); stroke-width: 1; }
+.dg-frame   { fill: none; stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 5 4; }
+.dg-accent  { fill: var(--dg-acc-fill); stroke: var(--dg-acc-stroke); stroke-width: 1; }
+.dg-line    { fill: none; stroke: var(--dg-line); stroke-width: 1.5; }
+.dg-arrowhead { fill: var(--dg-arrow); }
+.dg-t       { fill: var(--dg-text); font-family: var(--font-mono); font-size: 12.5px; }
+.dg-sm      { font-size: 10.5px; }
+.dg-muted   { fill: var(--dg-muted); }
+.dg-acc-t   { fill: var(--dg-acc-text); }
+.dg-plus    { font-size: 15px; fill: var(--dg-plus); }
 
 /* Data Mix Bar */
 .data-mix { margin: 1.5rem 0; }
@@ -177,9 +322,9 @@ p code, li code {
     overflow: hidden;
     font-size: 0.8rem;
     font-weight: 500;
-    color: #000;
+    color: #0a0a0a;
 }
-.seg { display: flex; align-items: center; justify-content: center; }
+.seg { display: flex; align-items: center; justify-content: center; white-space: nowrap; }
 .seg.web { background: #2dd4bf; }
 .seg.cos { background: #fbbf24; }
 .seg.py { background: #a3e635; }
@@ -194,7 +339,7 @@ p code, li code {
     border: 1px solid var(--border);
     border-radius: 8px;
     margin-bottom: 0.75rem;
-    background: var(--surface);
+    background: var(--surface-2);
 }
 .ledger-item summary {
     padding: 1.25rem 1.5rem;
@@ -231,4 +376,17 @@ p code, li code {
     color: var(--muted);
     font-size: 0.85rem;
     border-top: 1px solid var(--border);
+}
+
+/* Responsive nav */
+@media (max-width: 760px) {
+    .nav-inner { flex-wrap: wrap; padding: 0.85rem 1.25rem; }
+    .nav-right { gap: 0.75rem; }
+    .nav-links { gap: 1rem; font-size: 0.82rem; }
+    .nav-tools { padding-left: 0.75rem; }
+}
+@media (max-width: 560px) {
+    .nav-links a:not(:last-child) { display: none; }
+    main { padding: 0 1.25rem; }
+    .hero h1 { font-size: 1.9rem; }
 }
